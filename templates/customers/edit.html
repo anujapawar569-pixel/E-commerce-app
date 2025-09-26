@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Customer</title>
+</head>
+<body>
+<h2>Edit Customer ID: {{ customer['id'] }}</h2>
+<form method="POST">
+<label>Name:</label><input type="text" name="name" value="{{ customer['name'] }}" required>
+<label>Email:</label><input type="email" name="email" value="{{ customer['email'] }}" required>
+<label>Phone:</label><input type="text" name="phone_number" value="{{ customer['phone_number'] }}" required>
+<label>Address:</label><input type="text" name="address" value="{{ customer['address'] }}" required>
+<button type="submit">Update Customer</button>
+</form>
+<a href="{{ url_for('customers.display_details') }}">← Back</a>
+</body>
+</html>

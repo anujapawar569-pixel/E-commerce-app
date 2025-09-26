@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #a3d5ff, #81c7f5);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #fff !important;
+        }
+        .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+        }
+        .nav-link:hover {
+            color: #ffdd87 !important;
+        }
+
+        /* Container */
+        .container {
+            margin-top: 30px;
+        }
+
+        h2 {
+            color: #3b3b3b;
+            margin-bottom: 20px;
+        }
+
+        h4 {
+            color: #4f4f4f;
+            margin-bottom: 15px;
+        }
+
+        /* Tables */
+        table {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        thead.table-dark {
+            background: linear-gradient(135deg, #b3e5fc, #81d4fa);
+            color: #333;
+        }
+        tbody tr {
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        tbody tr:hover {
+            background-color: #f1f9ff;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background-color: #ffd699;
+            color: #333;
+            border: none;
+        }
+        .btn-warning:hover {
+            background-color: #ffcc80;
+            color: #333;
+        }
+
+        .btn-danger {
+            background-color: #ff9e9e;
+            color: #333;
+            border: none;
+        }
+        .btn-danger:hover {
+            background-color: #ff7f7f;
+            color: #fff;
+        }
+
+        .btn-primary {
+            background-color: #a3c4f3;
+            color: #fff;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #7aa7e0;
+        }
+
+        .btn-success {
+            background-color: #b0e0a8;
+            color: #333;
+            border: none;
+        }
+        .btn-success:hover {
+            background-color: #8cd78f;
+        }
+
+        /* Sections visibility */
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        /* Sidebar buttons */
+        .sidebar {
+            margin-bottom: 20px;
+        }
+        .sidebar button {
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Add Product Form */
+        #addProductForm {
+            display: none;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #cce5ff;
+            border-radius: 8px;
+            background-color: #f0f8ff;
+        }
+        .form-label {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Admin Panel</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+    <h2>Welcome, {{ email }}</h2>
+
+    <!-- Sidebar Buttons -->
+    <div class="sidebar">
+        <button class="btn btn-primary" onclick="showSection('users')">Manage Users</button>
+        <button class="btn btn-primary" onclick="showSection('products')">Manage Products</button>
+        <button class="btn btn-primary" onclick="showSection('orders')">View Orders</button>
+    </div>
+
+    <!-- Users Section -->
+    <div id="users" class="section">
+        <h4>All Users</h4>
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if users %}
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.edit_user', user_id=user.user_id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{{ url_for('admin.delete_user', user_id=user.user_id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center">No users available.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Products Section -->
+    <div id="products" class="section">
+        <h4>All Products</h4>
+
+        <!-- Add Product Button -->
+        <button class="btn btn-success mb-3" onclick="toggleAddForm()">+ Add Product</button>
+
+        <!-- Add Product Form -->
+        <div id="addProductForm">
+            <form action="{{ url_for('admin.add_product') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" name="name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Price</label>
+                    <input type="number" class="form-control" name="price" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Stock</label>
+                    <input type="number" class="form-control" name="stock" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+            </form>
+        </div>
+
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if products %}
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>₹{{ product.price }}</td>
+                        <td>{{ product.stock }}</td>
+                        <td>{{ product.description }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.edit_product', product_id=product.product_id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{{ url_for('admin.delete_product', product_id=product.product_id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">No products available.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Orders Section -->
+    <div id="orders" class="section">
+        <h4>All Orders</h4>
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if orders %}
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.order_id }}</td>
+                        <td>{{ order.customer_email }}</td>
+                        <td>{{ order.product_name }}</td>
+                        <td>{{ order.quantity }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.delete_order', order_id=order.order_id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">No orders available.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Show selected section
+    function showSection(id) {
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // Toggle Add Product Form
+    function toggleAddForm() {
+        const form = document.getElementById('addProductForm');
+        if (form.style.display === 'none' || form.style.display === '') {
+            form.style.display = 'block';
+        } else {
+            form.style.display = 'none';
+        }
+    }
+
+    // Default section
+    showSection('users');
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
